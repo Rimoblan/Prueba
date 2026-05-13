@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Estado de Flujo Mental (The Flow State)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Warm Neutrals with Teal and Amber accents -->
+    <!-- Application Structure Plan: The SPA is structured into a logical journey: 1) Definition & Characteristics (Introduction), 2) The Flow Model (Data Visualization of Challenge vs. Skill), 3) Core Techniques (Interactive deep-dive into how to achieve it), and 4) The Flow Cycle (Understanding the biological/mental phases). A top navigation bar acts as a control center to switch between these views, avoiding cognitive overload and allowing the user to focus on one concept at a time. -->
+    <!-- Visualization & Content Choices: 
+         1. Introduction -> Goal: Inform -> Method: CSS Grid with Unicode icons -> Interaction: Hover effects -> Justification: Breaks down text-heavy definitions into digestible chunks. 
+         2. The Model -> Goal: Relationships (Challenge vs Skill) -> Method: Chart.js Scatter Plot -> Interaction: Tooltips and quadrant mapping -> Justification: The Csikszentmihalyi model is inherently graphical; a scatter plot clearly shows where 'Flow' sits relative to Anxiety and Apathy. 
+         3. Techniques -> Goal: Educate/Organize -> Method: Interactive Master-Detail UI (Sidebar buttons + Main content area) -> Interaction: Click to reveal details -> Justification: Allows users to explore specific techniques without losing context of the overall list.
+         4. Phases -> Goal: Process/Timeline -> Method: Interactive HTML/Tailwind Timeline -> Interaction: Click to step through phases -> Justification: Shows that Flow is not permanent, but a cycle requiring preparation and recovery. 
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        /* Custom Styles & Chart Container Constraints */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #FAFAF9; /* stone-50 */
+            color: #292524; /* stone-800 */
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 60vh;
+            max-height: 450px;
+            min-height: 300px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hide scrollbar for a cleaner look in the techniques sidebar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center py-4">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <span class="text-3xl mr-2 text-teal-600">🌊</span>
+                    <h1 class="text-xl font-bold tracking-tight text-stone-800">Estado de Flujo Mental</h1>
+                </div>
+                <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
+                    <button onclick="app.navigate('definicion')" id="nav-definicion" class="nav-btn px-3 py-2 text-sm font-medium rounded-md bg-teal-50 text-teal-700 transition-colors">¿Qué es?</button>
+                    <button onclick="app.navigate('modelo')" id="nav-modelo" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-colors">El Modelo</button>
+                    <button onclick="app.navigate('tecnicas')" id="nav-tecnicas" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-colors">Técnicas</button>
+                    <button onclick="app.navigate('fases')" id="nav-fases" class="nav-btn px-3 py-2 text-sm font-medium rounded-md text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-colors">Las 4 Fases</button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 h-full">
+
+        <!-- SECTION: Definición -->
+        <section id="view-definicion" class="view-section fade-in">
+            <div class="max-w-3xl mx-auto text-center mb-10">
+                <h2 class="text-3xl font-extrabold text-stone-800 mb-4">¿Qué es el Estado de Flujo?</h2>
+                <p class="text-lg text-stone-600 leading-relaxed">
+                    Identificado por el psicólogo Mihaly Csikszentmihalyi, el "Flow" es un estado mental de <strong>inmersión total</strong> en una actividad. Es ese momento de máxima concentración donde la noción del tiempo desaparece, el ego se desvanece y cada acción fluye naturalmente hacia la siguiente. Es el punto óptimo del rendimiento humano.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                <!-- Characteristic Cards -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">🎯</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-2">Foco Absoluto</h3>
+                    <p class="text-stone-600">La atención está completamente absorbida por el presente y la tarea en cuestión. Las distracciones externas e internas pierden su poder.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">⏳</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-2">Distorsión del Tiempo</h3>
+                    <p class="text-stone-600">El tiempo parece detenerse o volar. Las horas pueden sentirse como minutos debido a la profunda conexión neurológica con la actividad.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">🧠</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-2">Pérdida de la Autoconciencia</h3>
+                    <p class="text-stone-600">El "crítico interno" se silencia. No hay espacio para la duda o la preocupación por la percepción de los demás; solo existe la acción.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100 hover:shadow-md transition-shadow">
+                    <div class="text-4xl mb-3">✨</div>
+                    <h3 class="text-xl font-bold text-stone-800 mb-2">Recompensa Intrínseca</h3>
+                    <p class="text-stone-600">La actividad en sí misma (la experiencia autotélica) se convierte en la recompensa, independientemente del resultado final.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: El Modelo (Chart) -->
+        <section id="view-modelo" class="view-section hidden">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-extrabold text-stone-800 mb-4 text-center">El Modelo de Csikszentmihalyi</h2>
+                <p class="text-center text-stone-600 mb-8 max-w-2xl mx-auto">
+                    El flujo no ocurre al azar. Depende de una ecuación precisa: la relación entre el <strong>desafío</strong> que presenta una tarea y tus <strong>habilidades</strong> para resolverla. Explora el gráfico a continuación para entender cómo interactúan estas dos variables.
+                </p>
+
+                <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-stone-200">
+                    <!-- Chart Container with strict limits -->
+                    <div class="chart-container">
+                        <canvas id="flowChart"></canvas>
+                    </div>
+                    <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-center">
+                        <div class="p-3 bg-red-50 text-red-700 rounded-lg"><strong>Ansiedad:</strong> Alto desafío, baja habilidad.</div>
+                        <div class="p-3 bg-stone-100 text-stone-700 rounded-lg"><strong>Apatía:</strong> Bajo desafío, baja habilidad.</div>
+                        <div class="p-3 bg-blue-50 text-blue-700 rounded-lg"><strong>Relajación:</strong> Bajo desafío, alta habilidad.</div>
+                        <div class="p-3 bg-teal-50 text-teal-700 border border-teal-200 rounded-lg font-bold"><strong>FLUJO:</strong> Alto desafío, alta habilidad.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Técnicas -->
+        <section id="view-tecnicas" class="view-section hidden">
+            <div class="mb-8 text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl font-extrabold text-stone-800 mb-4">Técnicas para Diseñar el Flujo</h2>
+                <p class="text-stone-600">
+                    El estado de flujo no es un accidente místico; se puede "hackear" e inducir intencionalmente diseñando tu entorno y tu enfoque. Selecciona una técnica de la lista para explorar su mecanismo y cómo implementarla.
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6 h-[600px] md:h-[500px]">
+                <!-- Sidebar Navigation for Techniques -->
+                <div class="w-full md:w-1/3 flex flex-col space-y-2 overflow-y-auto no-scrollbar" id="techniques-list">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Main Content Area for Technique Details -->
+                <div class="w-full md:w-2/3 bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-8 overflow-y-auto" id="technique-detail">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION: Fases -->
+        <section id="view-fases" class="view-section hidden">
+            <div class="max-w-3xl mx-auto text-center mb-10">
+                <h2 class="text-3xl font-extrabold text-stone-800 mb-4">El Ciclo del Flujo</h2>
+                <p class="text-stone-600">
+                    La neurobiología demuestra que es imposible permanecer en estado de flujo indefinidamente. Herbert Benson estableció que el flujo es un ciclo de cuatro fases. Presiona cada fase para entender la neuroquímica y el estado mental.
+                </p>
+            </div>
+
+            <div class="relative max-w-4xl mx-auto mt-12">
+                <!-- Connecting Line -->
+                <div class="absolute top-1/2 left-0 w-full h-1 bg-stone-200 -translate-y-1/2 hidden md:block z-0"></div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-0 relative z-10" id="phases-container">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+
+            <div class="mt-12 bg-white p-8 rounded-2xl shadow-sm border border-stone-200 max-w-2xl mx-auto min-h-[200px]" id="phase-detail">
+                <p class="text-stone-500 italic text-center mt-8">Selecciona una fase arriba para ver sus detalles.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- DATA & STATE MANAGEMENT ---
+        const appState = {
+            currentView: 'definicion',
+            chartInstance: null,
+            activeTechnique: 0,
+            activePhase: null
+        };
+
+        const contentData = {
+            techniques: [
+                {
+                    icon: "🎯",
+                    title: "Metas Claras y Fraccionadas",
+                    subtitle: "Saber exactamente qué hacer",
+                    description: "Para que el cerebro dirija toda su energía (atención) a una tarea, necesita saber exactamente qué significa 'ganar' en este momento. La ambigüedad es el enemigo del flujo.",
+                    action: "Divide los grandes proyectos en micro-tareas accionables. En lugar de 'Escribir informe', usa 'Escribir los primeros 3 párrafos de la introducción'. Al tener un final claro, el cerebro no desperdicia energía adivinando."
+                },
+                {
+                    icon: "⚖️",
+                    title: "Regla del 4% (Desafío/Habilidad)",
+                    subtitle: "El punto óptimo de dificultad",
+                    description: "Si una tarea es muy fácil, te aburres. Si es muy difícil, te ansías. El investigador Steven Kotler sugiere que el flujo aparece cuando la tarea es aproximadamente un 4% más difícil que tus habilidades actuales.",
+                    action: "Si estás aburrido, añade una limitación (ej. menos tiempo, reglas más estrictas). Si estás ansioso, reduce la dificultad (ej. busca ayuda, divide la tarea, cambia las expectativas)."
+                },
+                {
+                    icon: "🚫",
+                    title: "Bloqueo Absoluto de Distracciones",
+                    subtitle: "Protegiendo el espacio cognitivo",
+                    description: "Entrar en flujo requiere entre 10 y 15 minutos de enfoque ininterrumpido. Una sola notificación obliga a tu cerebro a realizar un 'cambio de contexto', destruyendo los químicos del flujo acumulados.",
+                    action: "Modo avión, bloqueadores de sitios web (Freedom, Cold Turkey), ruido blanco o música instrumental, y un entorno físico limpio. Trabaja en bloques de 90 a 120 minutos."
+                },
+                {
+                    icon: "🔄",
+                    title: "Retroalimentación Inmediata",
+                    subtitle: "Ajuste en tiempo real",
+                    description: "Tu cerebro necesita saber si lo que está haciendo está funcionando para ajustar su rumbo sin salir de la 'zona'. La duda interrumpe la fluidez.",
+                    action: "Diseña tu trabajo de forma que obtengas feedback rápido. En programación es ejecutar el código; en escritura, leer un párrafo en voz alta; en deportes, ver dónde cae la pelota."
+                },
+                {
+                    icon: "☕",
+                    title: "Rituales de Transición",
+                    subtitle: "Programando el cerebro",
+                    description: "Los estímulos pavlovianos pueden indicarle al cerebro que es hora de entrar en 'modo profundo'. La consistencia crea atajos neurológicos.",
+                    action: "Crea una rutina de 3 minutos antes de empezar: preparar un café específico, poner una playlist exacta (ej. Lo-Fi o música de videojuegos), limpiar el escritorio y respirar profundamente 10 veces."
+                }
+            ],
+            phases: [
+                {
+                    id: 0,
+                    icon: "🧗",
+                    name: "1. Lucha",
+                    color: "bg-orange-100 border-orange-400 text-orange-800",
+                    description: "Es la fase de sobrecarga de información y frustración. Estás reuniendo datos, aprendiendo, intentando encajar las piezas. Se siente desagradable, con altos niveles de cortisol y noradrenalina. <strong>Error común:</strong> Rendirse aquí pensando que 'no se tiene el talento', cuando en realidad es el peaje obligatorio para entrar al flujo."
+                },
+                {
+                    id: 1,
+                    icon: "🧘",
+                    name: "2. Liberación",
+                    color: "bg-blue-100 border-blue-400 text-blue-800",
+                    description: "Para pasar de la Lucha al Flujo, debes soltar el problema consciente. Es apartarse por un momento. El óxido nítrico limpia las hormonas del estrés del sistema. <strong>Acción:</strong> Dar un paseo, mirar por la ventana, hacer una tarea mundana (lavar platos). Permites que el subconsciente procese."
+                },
+                {
+                    id: 2,
+                    icon: "🌊",
+                    name: "3. El Flujo",
+                    color: "bg-teal-100 border-teal-500 text-teal-800 font-bold",
+                    description: "El momento de rendimiento óptimo. El cerebro se inunda de dopamina, endorfinas, anandamida y serotonina (un cóctel químico profundamente adictivo y potenciador del rendimiento). La corteza prefrontal (crítico interno) se desactiva transitoriamente (hipofrontalidad transitoria)."
+                },
+                {
+                    id: 3,
+                    icon: "🔋",
+                    name: "4. Recuperación",
+                    color: "bg-stone-200 border-stone-400 text-stone-700",
+                    description: "El flujo consume muchísima energía química. Una vez sales de él, hay un bajón. Debes reabastecer tu neurobiología. <strong>Acción:</strong> Nutrición, sueño profundo, luz solar, descanso real. Sin una recuperación adecuada, no podrás entrar en la fase de 'Lucha' de manera efectiva al día siguiente."
+                }
+            ]
+        };
+
+        // --- CORE APPLICATION LOGIC ---
+        const app = {
+            init() {
+                this.bindNavigation();
+                this.renderTechniquesList();
+                this.renderTechniqueDetail(0);
+                this.renderPhases();
+                // Select first phase by default
+                this.selectPhase(0);
+            },
+
+            navigate(viewId) {
+                // Update State
+                appState.currentView = viewId;
+
+                // Update UI Navigation Tabs
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('bg-teal-50', 'text-teal-700');
+                    btn.classList.add('text-stone-500', 'hover:text-stone-700', 'hover:bg-stone-100');
+                });
+                const activeBtn = document.getElementById(`nav-${viewId}`);
+                activeBtn.classList.remove('text-stone-500', 'hover:text-stone-700', 'hover:bg-stone-100');
+                activeBtn.classList.add('bg-teal-50', 'text-teal-700');
+
+                // Update Views
+                document.querySelectorAll('.view-section').forEach(section => {
+                    section.classList.add('hidden');
+                    section.classList.remove('fade-in');
+                });
+                
+                const activeView = document.getElementById(`view-${viewId}`);
+                activeView.classList.remove('hidden');
+                // Trigger reflow for animation
+                void activeView.offsetWidth; 
+                activeView.classList.add('fade-in');
+
+                // Special handling for views requiring JS rendering on load
+                if (viewId === 'modelo' && !appState.chartInstance) {
+                    this.initChart();
+                }
+            },
+
+            bindNavigation() {
+                // Already handled via inline onclick attributes, 
+                // but kept for architecture consistency if needed later.
+            },
+
+            // --- CHART.JS LOGIC ---
+            initChart() {
+                const ctx = document.getElementById('flowChart').getContext('2d');
+                
+                // We use a scatter chart to represent the Csikszentmihalyi matrix
+                const data = {
+                    datasets: [
+                        {
+                            label: 'Apatía',
+                            data: [{x: 20, y: 20}, {x: 10, y: 30}, {x: 30, y: 10}],
+                            backgroundColor: '#e7e5e4', // stone-200
+                            pointRadius: 10,
+                            pointHoverRadius: 15
+                        },
+                        {
+                            label: 'Ansiedad',
+                            data: [{x: 15, y: 80}, {x: 25, y: 90}, {x: 35, y: 70}],
+                            backgroundColor: '#fca5a5', // red-300
+                            pointRadius: 10,
+                            pointHoverRadius: 15
+                        },
+                        {
+                            label: 'Relajación / Aburrimiento',
+                            data: [{x: 80, y: 20}, {x: 90, y: 35}, {x: 70, y: 15}],
+                            backgroundColor: '#bfdbfe', // blue-200
+                            pointRadius: 10,
+                            pointHoverRadius: 15
+                        },
+                        {
+                            label: 'ESTADO DE FLUJO',
+                            data: [{x: 80, y: 80}, {x: 85, y: 90}, {x: 95, y: 85}, {x: 75, y: 75}],
+                            backgroundColor: '#0d9488', // teal-600
+                            pointRadius: 15,
+                            pointHoverRadius: 20,
+                            borderColor: '#ccfbf1',
+                            borderWidth: 3
+                        }
+                    ]
+                };
+
+                const options = {
+                    responsive: true,
+                    maintainAspectRatio: false, // CRITICAL for custom chart container sizing
+                    layout: { padding: 20 },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Habilidades (Skills) ➔', font: { size: 16, weight: 'bold' } },
+                            min: 0, max: 100,
+                            grid: { color: '#f5f5f4' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Desafío (Challenge) ➔', font: { size: 16, weight: 'bold' } },
+                            min: 0, max: 100,
+                            grid: { color: '#f5f5f4' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(28, 25, 23, 0.9)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 },
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label;
+                                }
+                            }
+                        },
+                        // Simple custom plugin to draw the "Flow Channel" diagonal line concept behind points
+                        beforeDraw: (chart) => {
+                            const { ctx, chartArea: { top, bottom, left, right, width, height } } = chart;
+                            ctx.save();
+                            // Draw a subtle diagonal indicating the flow channel
+                            ctx.beginPath();
+                            ctx.moveTo(left, bottom);
+                            ctx.lineTo(right, top);
+                            ctx.lineWidth = 40;
+                            ctx.strokeStyle = 'rgba(204, 251, 241, 0.4)'; // teal-50 with opacity
+                            ctx.stroke();
+                            
+                            // Add some text annotations in the canvas background
+                            ctx.font = '14px sans-serif';
+                            ctx.fillStyle = '#a8a29e'; // stone-400
+                            ctx.textAlign = 'center';
+                            ctx.fillText('Canal de Flujo Óptimo', left + width/2, bottom - height/2 - 30);
+                            
+                            ctx.restore();
+                        }
+                    }
+                };
+
+                appState.chartInstance = new Chart(ctx, {
+                    type: 'scatter',
+                    data: data,
+                    options: options,
+                    plugins: [{
+                        id: 'customBackgroundLine',
+                        beforeDraw: options.plugins.beforeDraw
+                    }]
+                });
+            },
+
+            // --- TECHNIQUES LOGIC ---
+            renderTechniquesList() {
+                const container = document.getElementById('techniques-list');
+                container.innerHTML = '';
+
+                contentData.techniques.forEach((tech, index) => {
+                    const btn = document.createElement('button');
+                    const isActive = index === appState.activeTechnique;
+                    
+                    btn.className = `w-full text-left p-4 rounded-xl transition-all duration-200 border border-transparent 
+                        ${isActive ? 'bg-teal-600 text-white shadow-md' : 'bg-white text-stone-700 hover:bg-stone-100 hover:border-stone-200 shadow-sm'}`;
+                    
+                    btn.innerHTML = `
+                        <div class="flex items-center">
+                            <span class="text-2xl mr-3">${tech.icon}</span>
+                            <div>
+                                <h4 class="font-bold text-sm sm:text-base">${tech.title}</h4>
+                                <p class="${isActive ? 'text-teal-100' : 'text-stone-500'} text-xs">${tech.subtitle}</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    btn.onclick = () => {
+                        appState.activeTechnique = index;
+                        this.renderTechniquesList(); // re-render to update active classes
+                        this.renderTechniqueDetail(index);
+                    };
+
+                    container.appendChild(btn);
+                });
+            },
+
+            renderTechniqueDetail(index) {
+                const tech = contentData.techniques[index];
+                const container = document.getElementById('technique-detail');
+                
+                // Add fade-in effect on change
+                container.classList.remove('fade-in');
+                void container.offsetWidth; // trigger reflow
+                
+                container.innerHTML = `
+                    <div class="flex items-center mb-6">
+                        <div class="w-16 h-16 bg-teal-50 rounded-2xl flex items-center justify-center text-4xl mr-4 text-teal-600">
+                            ${tech.icon}
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-stone-800">${tech.title}</h3>
+                            <span class="inline-block px-3 py-1 bg-stone-100 text-stone-600 text-sm rounded-full mt-1 font-medium">
+                                Objetivo: ${tech.subtitle}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <h4 class="text-lg font-bold text-stone-800 mb-2 border-b border-stone-100 pb-2">El Mecanismo Biológico/Mental</h4>
+                            <p class="text-stone-600 leading-relaxed">${tech.description}</p>
+                        </div>
+                        
+                        <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
+                            <h4 class="text-amber-800 font-bold mb-1">Cómo aplicarlo inmediatamente:</h4>
+                            <p class="text-amber-900 leading-relaxed text-sm md:text-base">${tech.action}</p>
+                        </div>
+                    </div>
+                `;
+                container.classList.add('fade-in');
+            },
+
+            // --- PHASES LOGIC ---
+            renderPhases() {
+                const container = document.getElementById('phases-container');
+                container.innerHTML = '';
+
+                contentData.phases.forEach((phase) => {
+                    const node = document.createElement('div');
+                    node.className = "flex flex-col items-center cursor-pointer group relative z-10 p-2";
+                    
+                    // The circle indicator
+                    const circle = document.createElement('div');
+                    circle.id = `phase-circle-${phase.id}`;
+                    circle.className = `w-16 h-16 rounded-full border-4 flex items-center justify-center text-2xl transition-all duration-300 bg-white border-stone-300 text-stone-400 group-hover:scale-110 group-hover:border-teal-400 shadow-sm`;
+                    circle.innerHTML = phase.icon;
+
+                    // The label
+                    const label = document.createElement('div');
+                    label.id = `phase-label-${phase.id}`;
+                    label.className = `mt-3 font-bold text-sm text-center text-stone-500 transition-colors`;
+                    label.innerText = phase.name;
+
+                    node.onclick = () => this.selectPhase(phase.id);
+
+                    node.appendChild(circle);
+                    node.appendChild(label);
+                    container.appendChild(node);
+                });
+            },
+
+            selectPhase(id) {
+                appState.activePhase = id;
+                const phase = contentData.phases[id];
+
+                // Reset all circles and labels
+                contentData.phases.forEach(p => {
+                    const circle = document.getElementById(`phase-circle-${p.id}`);
+                    const label = document.getElementById(`phase-label-${p.id}`);
+                    
+                    // Reset to default
+                    circle.className = `w-16 h-16 rounded-full border-4 flex items-center justify-center text-2xl transition-all duration-300 bg-white border-stone-200 text-stone-400 group-hover:scale-110 shadow-sm`;
+                    label.className = `mt-3 font-bold text-sm text-center text-stone-400 transition-colors`;
+                });
+
+                // Highlight active
+                const activeCircle = document.getElementById(`phase-circle-${id}`);
+                const activeLabel = document.getElementById(`phase-label-${id}`);
+                
+                // Override with phase specific colors
+                activeCircle.className = `w-20 h-20 rounded-full border-4 flex items-center justify-center text-3xl transition-all duration-300 shadow-lg ${phase.color} scale-110`;
+                activeLabel.className = `mt-4 font-bold text-base text-center ${phase.color.split(' ').pop()} transition-colors`; // Extract text color from phase classes
+
+                // Update detail view
+                const detailContainer = document.getElementById('phase-detail');
+                detailContainer.classList.remove('fade-in');
+                void detailContainer.offsetWidth;
+                
+                detailContainer.innerHTML = `
+                    <div class="flex flex-col items-center text-center">
+                        <span class="text-5xl mb-4">${phase.icon}</span>
+                        <h3 class="text-2xl font-bold mb-4 ${phase.color.split(' ').pop()}">${phase.name}</h3>
+                        <p class="text-stone-700 text-lg leading-relaxed max-w-xl">${phase.description}</p>
+                    </div>
+                `;
+                detailContainer.classList.add('fade-in');
+            }
+        };
+
+        // Initialize App on DOM Content Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+
+    </script>
+</body>
+</html>
